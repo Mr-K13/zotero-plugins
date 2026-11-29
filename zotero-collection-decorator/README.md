@@ -6,8 +6,10 @@ Give collections in Zotero's left pane their own color and icon, so you can tell
 
 Right-click a collection, then choose:
 
-- **Collection Color** to pick one of 12 colors, or **Custom Color…** to enter any hex code (such as `#3a7bd5`) or CSS color name (such as `teal`).
-  The collection's folder icon is drawn in that color.
+- **Collection Color** to pick one of 12 colors, or **Custom Color…** to choose any color in your system's color picker.
+  The collection's folder icon is drawn in that color, and changes live while you pick.
+  On macOS, close the color panel when you're done; the last color you picked is kept.
+  On Windows and Linux, **Cancel** brings back the previous color.
   **Default Color** removes it.
 - **Collection Icon** to replace the folder with one of Zotero's own icons, such as a book, tag, pin or check mark, or with an emoji.
   Zotero's icons are drawn in the collection's color.

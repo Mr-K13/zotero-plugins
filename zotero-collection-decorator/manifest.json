@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Collection Decorator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Gives collections in the left pane their own color and icon, chosen from the collection's right-click menu.",
   "author": "Mr-K13",
   "applications": {

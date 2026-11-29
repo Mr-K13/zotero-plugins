@@ -14,7 +14,7 @@ function onMainWindowLoad({ window }) {
 }
 
 function onMainWindowUnload({ window }) {
-  CollectionDecorator.removeFromWindow(window);
+  CollectionDecorator?.removeFromWindow(window);
 }
 
 function shutdown() {

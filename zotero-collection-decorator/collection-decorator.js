@@ -1,4 +1,4 @@
-/* global Zotero, Services */
+/* global Zotero, Services, ChromeUtils, Components */
 
 /**
  * Collection Decorator
@@ -11,6 +11,8 @@
  *  - With "Color Names Too" ticked, the collection's name is colored as well.
  *    Collections with an emoji icon always have their name colored, since the
  *    emoji itself can't be.
+ *  - "Custom Color…" opens the system color picker, and the collection
+ *    changes color live while you pick.
  *  - "Apply to Subcollections" copies the color (or the icon) to every
  *    collection inside the selected one, at any depth.
  *  - Several selected collections are decorated together.
@@ -477,11 +479,11 @@ CollectionDecorator = {
       .map(row => row.ref);
   },
 
-  apply(collections, changes) {
+  apply(collections, changes, { quiet = false } = {}) {
     for (let collection of collections) this.updateDecoration(collection, changes);
     this.saveDecorations();
     this.refresh();
-    this.log(`set ${JSON.stringify(changes)} on ${collections.length} collection(s)`);
+    if (!quiet) this.log(`set ${JSON.stringify(changes)} on ${collections.length} collection(s)`);
   },
 
   /**
@@ -506,7 +508,68 @@ CollectionDecorator = {
     this.log(`applied ${fields.join("/")} to ${count} subcollection(s)`);
   },
 
+  /**
+   * Open the system color picker. The collections change color live while
+   * you pick. On macOS the picker is a floating panel: it reports the
+   * starting color when it opens and every color you pick, then closes with
+   * an empty color, so the last color picked is kept. Where the picker has a
+   * Cancel button (Windows, Linux), cancelling closes it with the starting
+   * color, which restores the previous colors. Falls back to typing a color
+   * if the picker can't be opened.
+   */
   pickCustomColor(collections, window) {
+    let previous = collections.map(c => [c, this.getDecoration(c)?.color || null]);
+    let initial = this.toHex(previous[0][1], window) || this.DEFAULT_COLOR;
+    let picker;
+    try {
+      picker = Components.classes["@mozilla.org/colorpicker;1"]
+        .createInstance(Components.interfaces.nsIColorPicker);
+      picker.init(window.browsingContext, "Custom Color", initial, this.COLORS.map(c => c.value));
+    }
+    catch (e) {
+      this.log("color picker unavailable, asking for a color instead: " + e);
+      this.promptCustomColor(collections, window);
+      return;
+    }
+
+    let lastColor = "";
+    this.log(`color picker opened at ${initial}`);
+    picker.open({
+      QueryInterface: ChromeUtils.generateQI(["nsIColorPickerShownCallback"]),
+      update: (color) => {
+        if (!color) return;
+        lastColor = color;
+        this.apply(collections, { color }, { quiet: true });
+      },
+      done: (color) => {
+        // macOS closes with an empty color: keep the last one picked
+        color = color || lastColor;
+        this.log(`color picker closed with ${color || "no color"}`);
+        // No color, or the starting color, means the picker was cancelled
+        // (or nothing was picked), so put back the previous colors
+        if (!color || color.toLowerCase() == initial.toLowerCase()) {
+          for (let [collection, oldColor] of previous) {
+            this.updateDecoration(collection, { color: oldColor });
+          }
+          this.saveDecorations();
+          this.refresh();
+          return;
+        }
+        this.apply(collections, { color });
+      },
+    });
+  },
+
+  /** A CSS color as #rrggbb, which the color picker needs, or "" if invalid. */
+  toHex(color, window) {
+    if (!color || !window.CSS.supports("color", color)) return "";
+    let ctx = window.document.createElementNS("http://www.w3.org/1999/xhtml", "canvas").getContext("2d");
+    ctx.fillStyle = color;
+    let value = ctx.fillStyle;
+    return /^#[0-9a-f]{6}$/i.test(value) ? value : "";
+  },
+
+  promptCustomColor(collections, window) {
     let current = this.getDecoration(collections[0])?.color || "";
     let input = { value: current };
     let text = "Enter a color as a hex code, such as #3a7bd5, or a CSS color name, such as teal.";
