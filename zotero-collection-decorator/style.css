@@ -1,0 +1,35 @@
+/* Collection Decorator: icons and names of decorated collections in the left pane */
+
+#zotero-collections-tree .cell.primary .collection-decorator-icon {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  -moz-context-properties: fill, fill-opacity;
+  /* Zotero's own collection blue, for an icon with no color chosen */
+  fill: var(--collection-decorator-color, #4072e5);
+}
+
+#zotero-collections-tree .cell.primary .collection-decorator-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 16px;
+  overflow: visible;
+}
+
+#zotero-collections-tree .cell.primary .collection-decorator-name {
+  color: var(--collection-decorator-color);
+}
+
+/* Selected row in the focused tree: white like Zotero's own icons, for contrast */
+#zotero-collections-tree .virtualized-table:focus-within .row.selected .cell.primary .collection-decorator-icon {
+  fill: #fff;
+}
+
+#zotero-collections-tree .virtualized-table:focus-within .row.selected .cell.primary .collection-decorator-name {
+  color: inherit;
+}

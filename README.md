@@ -1,6 +1,6 @@
 # Zotero Plugins
 
-Small Zotero plugins for linking items to specific pages of PDFs in your library, copying file paths, tagging items by keyword and journal rank, and exporting a collection to CSV.
+Small Zotero plugins for linking items to specific pages of PDFs in your library, copying file paths, tagging items by keyword and journal rank, exporting a collection to CSV, and giving collections their own colors and icons.
 
 | Plugin | What it does |
 |---|---|
@@ -9,6 +9,7 @@ Small Zotero plugins for linking items to specific pages of PDFs in your library
 | [Copy Path](zotero-copy-path/) | Right-click a file attachment, such as a PDF, and choose **Copy Path** to copy the full path of its file to the clipboard. |
 | [Keyword Tags](zotero-keyword-tags/) | Right-click a collection, choose **Add Keyword and Rank Tags…** and enter tags separated by commas. Each tag is added to the items whose title or abstract contains it. Optionally, each item also gets its journal's SCImago quartile as a tag, such as `SJR:Q1`. |
 | [Export CSV](zotero-export-csv/) | Right-click a collection, choose **Export Items to CSV…** and optionally enter tags to filter by. The CSV file lists each item's PDF path, item type, title, DOI, year and publication. |
+| [Collection Decorator](zotero-collection-decorator/) | Right-click a collection, then choose a color from **Collection Color** or an icon from **Collection Icon**. The collection then shows in the left pane with that color or icon. |
 
 Page Link and Link Article to Book create the same kind of link: a standard Zotero *linked URL* attachment like this one.
 
@@ -26,7 +27,7 @@ The plugins work well together, but each one works without the other.
 
 ### Option 1: Install an .xpi file (recommended)
 
-1. Download the `.xpi` file of each plugin you want (`page-link.xpi`, `link-article-to-book.xpi`, `copy-path.xpi`, `keyword-tags.xpi`, `export-csv.xpi`) from the [latest release](https://github.com/Mr-K13/zotero-plugins/releases/latest).
+1. Download the `.xpi` file of each plugin you want (`page-link.xpi`, `link-article-to-book.xpi`, `copy-path.xpi`, `keyword-tags.xpi`, `export-csv.xpi`, `collection-decorator.xpi`) from the [latest release](https://github.com/Mr-K13/zotero-plugins/releases/latest).
    In Firefox, right-click the link and choose **Save Link As…**, because clicking it would try to install the file into Firefox.
 2. In Zotero, open **Tools → Plugins**.
 3. Click the gear icon, then **Install Plugin From File…**.
@@ -39,6 +40,7 @@ Without `zip`, put these items from a plugin's folder into a zip file and rename
 
 - `manifest.json`
 - the `.js` files
+- the `.css` files, if any
 - the `locale` folder
 
 The files must sit at the top level of the zip file, not inside a folder.
@@ -63,6 +65,7 @@ This makes Zotero load the plugin directly from this folder, so code changes nee
    | `copy-path@zotero-plugins.local` | `/path/to/zotero-plugins/zotero-copy-path` |
    | `keyword-tags@zotero-plugins.local` | `/path/to/zotero-plugins/zotero-keyword-tags` |
    | `export-csv@zotero-plugins.local` | `/path/to/zotero-plugins/zotero-export-csv` |
+   | `collection-decorator@zotero-plugins.local` | `/path/to/zotero-plugins/zotero-collection-decorator` |
 
 4. Open `prefs.js` in the profile folder.
    Delete the lines that contain `extensions.lastAppBuildId` and `extensions.lastAppVersion`.
@@ -77,7 +80,7 @@ On macOS, for example:
 /Applications/Zotero.app/Contents/MacOS/zotero -purgecaches -ZoteroDebugText
 ```
 
-The plugins log their messages with the prefixes `Page Link:`, `Link Article to Book:`, `Copy Path:`, `Keyword Tags:` and `Export CSV:`.
+The plugins log their messages with the prefixes `Page Link:`, `Link Article to Book:`, `Copy Path:`, `Keyword Tags:`, `Export CSV:` and `Collection Decorator:`.
 
 ## Usage
 
@@ -139,6 +142,15 @@ Then choose where to save the file.
 Each row has the item's PDF path, item type, title, DOI, year and publication.
 See the [plugin's README](zotero-export-csv/) for details.
 
+### Collection Decorator
+
+Right-click a collection, then choose a color from **Collection Color** or an icon from **Collection Icon**.
+The folder icon in the left pane is drawn in that color, or replaced by the icon, which can be one of Zotero's own icons or any emoji.
+Tick **Color Names Too** to color the names as well.
+Use **Apply Color to Subcollections** or **Apply Icon to Subcollections** to copy them to every collection inside.
+Decorations are stored on this computer and don't sync.
+See the [plugin's README](zotero-collection-decorator/) for details.
+
 ## Using the links on iPad and iPhone
 
 Plugins don't run in Zotero for iOS, but the page links sync there, and the app can open them at the right page.
@@ -173,7 +185,7 @@ To publish an update:
 3. Create the release with the **same** `.xpi` files, because `updates.json` records their checksums:
 
    ```sh
-   gh release create v1.1.0 dist/page-link.xpi dist/link-article-to-book.xpi dist/copy-path.xpi dist/keyword-tags.xpi dist/export-csv.xpi
+   gh release create v1.1.0 dist/page-link.xpi dist/link-article-to-book.xpi dist/copy-path.xpi dist/keyword-tags.xpi dist/export-csv.xpi dist/collection-decorator.xpi
    ```
 
 4. Commit and push `updates.json`.
